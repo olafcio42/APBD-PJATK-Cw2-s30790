@@ -142,15 +142,15 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie12_ParyStudentPrzedmiot()
     {
-        return DaneUczelni.Zapisy
-            .Join(DaneUczelni.Studenci, 
-                  z => z.StudentId, 
-                  s => s.Id, 
-                  (z, s) => new { Zapis = z, Student = s })
-            .Join(DaneUczelni.Przedmioty, 
-                  zs => zs.Zapis.PrzedmiotId, 
-                  p => p.Id, 
-                  (zs, p) => $"{zs.Student.Imie} {zs.Student.Nazwisko} -> {p.Nazwa}");
+        return DaneUczelni.Studenci
+            .SelectMany(
+                student => DaneUczelni.Zapisy.Where(zapis => zapis.StudentId == student.Id),
+                (student, zapis) => new { Student = student, Zapis = zapis }
+            )
+            .Join(DaneUczelni.Przedmioty,
+                sz => sz.Zapis.PrzedmiotId,
+                przedmiot => przedmiot.Id,
+                (sz, przedmiot) => $"{sz.Student.Imie} {sz.Student.Nazwisko} -> {przedmiot.Nazwa}");
     }
 
     /// <summary>
